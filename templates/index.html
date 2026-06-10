@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewsPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: #f4f4f0;
+      color: #1a1a1a;
+    }
+
+    /* ── Top Bar ── */
+    .top-bar {
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .top-bar a { color: #aaa; text-decoration: none; margin-left: 16px; }
+    .top-bar a:hover { color: #fff; }
+
+    /* ── Header ── */
+    header {
+      background: #fff;
+      border-bottom: 3px solid #1a1a1a;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .masthead {
+      font-family: 'Merriweather', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: -0.5px;
+    }
+    .masthead span { color: #c0392b; }
+    .header-search {
+      display: flex;
+      gap: 0;
+      border: 1.5px solid #1a1a1a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .header-search input {
+      width: 260px;
+      padding: 8px 14px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 14px;
+      border: none;
+      outline: none;
+      background: #fff;
+      color: #1a1a1a;
+    }
+    .header-search input::placeholder { color: #999; }
+    .header-search button {
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+    .header-search button:hover { background: #333; }
+    .header-search button:disabled { background: #888; cursor: not-allowed; }
+
+    /* ── Nav ── */
+    nav {
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-link {
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: 'Source Sans 3', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-link:hover { color: #1a1a1a; }
+    .nav-link.active { color: #c0392b; border-bottom-color: #c0392b; }
+
+    /* ── Main Layout ── */
+    .page { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+    /* ── Section Header ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #1a1a1a;
+    }
+    .section-title {
+      font-family: 'Merriweather', serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .section-count {
+      font-size: 12px;
+      color: #888;
+      margin-left: auto;
+    }
+
+    /* ── Featured (first article) ── */
+    .featured {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: #fff;
+      border: 1px solid #ddd;
+      margin-bottom: 2rem;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+    .featured:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .featured-img {
+      background: #e8e8e4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      font-size: 64px;
+      color: #ccc;
+    }
+    .featured-body { padding: 2rem; display: flex; flex-direction: column; gap: 10px; }
+    .featured-cat {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c0392b;
+    }
+    .featured-title {
+      font-family: 'Merriweather', serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #1a1a1a;
+    }
+    .featured-summary {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.7;
+      flex: 1;
+    }
+    .featured-meta { font-size: 12px; color: #999; margin-top: auto; }
+
+    /* ── Article List (remaining articles) ── */
+    .article-list { display: flex; flex-direction: column; gap: 0; }
+    .article-item {
+      display: flex;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid #e5e5e0;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .article-item:hover { background: #fafaf8; margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; }
+    .article-item:last-child { border-bottom: none; }
+    .article-num {
+      font-family: 'Merriweather', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #e0ddd8;
+      min-width: 36px;
+      line-height: 1;
+      padding-top: 4px;
+    }
+    .article-body { flex: 1; }
+    .article-cat {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c0392b;
+      margin-bottom: 5px;
+    }
+    .article-title {
+      font-family: 'Merriweather', serif;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+    }
+    .article-summary {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    .article-meta { font-size: 12px; color: #999; }
+    .article-thumb {
+      width: 90px;
+      height: 70px;
+      background: #e8e8e4;
+      border-radius: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #ccc;
+    }
+
+    /* ── State boxes ── */
+    .state-box {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: #999;
+    }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid #e0e0e0;
+      border-top-color: #1a1a1a;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error ── */
+    .error-bar {
+      background: #fdf0f0;
+      border: 1px solid #f5c6c6;
+      border-left: 4px solid #c0392b;
+      border-radius: 4px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: #922b21;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    /* ── Modal ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1rem;
+      overflow-y: auto;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      max-width: 700px;
+      width: 100%;
+      border-radius: 2px;
+      position: relative;
+    }
+    .modal-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 2px solid #1a1a1a;
+    }
+    .modal-cat {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c0392b;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-family: 'Merriweather', serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #1a1a1a;
+    }
+    .modal-meta {
+      font-size: 12px;
+      color: #999;
+      margin-top: 10px;
+    }
+    .modal-body {
+      padding: 1.5rem 2rem 2rem;
+      font-size: 16px;
+      line-height: 1.85;
+      color: #333;
+      font-family: 'Merriweather', serif;
+      font-weight: 400;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px; right: 16px;
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #999;
+      line-height: 1;
+    }
+    .modal-close:hover { color: #1a1a1a; }
+
+    /* ── Breaking badge ── */
+    .breaking-tag {
+      display: inline-block;
+      background: #c0392b;
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 700px) {
+      .featured { grid-template-columns: 1fr; }
+      .featured-img { min-height: 160px; }
+      .masthead { font-size: 24px; }
+      .header-search input { width: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <span id="current-date"></span>
+  <div>
+    <a href="#">Home</a>
+    <a href="#">World</a>
+    <a href="#">Business</a>
+    <a href="#">Technology</a>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="masthead">News<span>Pulse</span></div>
+  <div class="header-search">
+    <input type="text" id="search-input"
+           placeholder="Search topics..."
+           value="latest world news"
+           onkeydown="if(event.key==='Enter') fetchNews()" />
+    <button id="fetch-btn" onclick="fetchNews()">Search</button>
+  </div>
+</header>
+
+<!-- Nav -->
+<nav id="nav-bar">
+  <button class="nav-link active" onclick="filterCat('all', this)">All</button>
+</nav>
+
+<!-- Page -->
+<div class="page">
+  <div class="error-bar" id="error-bar"></div>
+
+  <div class="section-header">
+    <div class="section-title" id="section-title">Top Stories</div>
+    <div class="section-count" id="section-count"></div>
+  </div>
+
+  <div id="featured-area"></div>
+  <div class="article-list" id="article-list">
+    <div class="state-box">
+      <div class="spinner"></div>
+      <p>Loading articles...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&#215;</button>
+    <div class="modal-header">
+      <div class="modal-cat" id="m-cat"></div>
+      <div class="modal-title" id="m-title"></div>
+      <div class="modal-meta" id="m-meta"></div>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+  // Date in top bar
+  document.getElementById("current-date").textContent =
+    new Date().toLocaleDateString("en-US", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+
+  const CAT_ICONS = {
+    technology: "💻", world: "🌍", business: "📈", science: "🔬",
+    health: "❤️", politics: "🏛️", sports: "⚽", entertainment: "🎬",
+    environment: "🌿", education: "📚"
+  };
+
+  let allArticles = [];
+  let currentCat  = "all";
+
+  async function fetchNews() {
+    const query  = document.getElementById("search-input").value.trim() || "latest news";
+    const btn    = document.getElementById("fetch-btn");
+    const errBar = document.getElementById("error-bar");
+
+    btn.disabled    = true;
+    btn.textContent = "Loading...";
+    errBar.style.display = "none";
+    currentCat = "all";
+
+    document.getElementById("featured-area").innerHTML = "";
+    document.getElementById("article-list").innerHTML =
+      `<div class="state-box"><div class="spinner"></div><p>Fetching articles...</p></div>`;
+
+    try {
+      const res  = await fetch(`/api/news?query=${encodeURIComponent(query)}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Failed to load.");
+
+      allArticles = data.articles;
+      buildNav(data.articles);
+      renderAll(data.articles);
+
+    } catch (e) {
+      errBar.textContent   = "Could not load articles: " + e.message;
+      errBar.style.display = "block";
+      document.getElementById("article-list").innerHTML =
+        `<div class="state-box"><p>Please try again.</p></div>`;
+    }
+
+    btn.disabled    = false;
+    btn.textContent = "Search";
+  }
+
+  // Build nav — only categories that have articles
+  function buildNav(articles) {
+    const present = [...new Set(articles.map(a => a.category))];
+    const nav = document.getElementById("nav-bar");
+
+    let html = `<button class="nav-link active" onclick="filterCat('all', this)">All</button>`;
+    present.forEach(cat => {
+      const label = cat.charAt(0).toUpperCase() + cat.slice(1);
+      html += `<button class="nav-link" onclick="filterCat('${cat}', this)">${label}</button>`;
+    });
+    nav.innerHTML = html;
+  }
+
+  // Render featured + list
+  function renderAll(articles) {
+    const list = currentCat === "all"
+      ? articles
+      : articles.filter(a => a.category === currentCat);
+
+    const label = currentCat === "all" ? "Top Stories" :
+      currentCat.charAt(0).toUpperCase() + currentCat.slice(1);
+
+    document.getElementById("section-title").textContent = label;
+    document.getElementById("section-count").textContent = `${list.length} articles`;
+
+    if (!list.length) {
+      document.getElementById("featured-area").innerHTML = "";
+      document.getElementById("article-list").innerHTML =
+        `<div class="state-box"><p>No articles found.</p></div>`;
+      return;
+    }
+
+    // First article → featured
+    const first = list[0];
+    const firstIdx = allArticles.indexOf(first);
+    const icon1 = CAT_ICONS[first.category] || "📰";
+    const brk1  = first.type === "breaking"
+      ? `<span class="breaking-tag">Breaking</span>` : "";
+
+    document.getElementById("featured-area").innerHTML = `
+      <div class="featured" onclick="openModal(${firstIdx})">
+        <div class="featured-img">${icon1}</div>
+        <div class="featured-body">
+          <div class="featured-cat">${brk1}${first.category.toUpperCase()}</div>
+          <div class="featured-title">${first.title}</div>
+          <div class="featured-summary">${first.summary}</div>
+          <div class="featured-meta">${first.time} &nbsp;·&nbsp; ${first.source}</div>
+        </div>
+      </div>`;
+
+    // Rest → numbered list
+    const rest = list.slice(1);
+    if (!rest.length) {
+      document.getElementById("article-list").innerHTML = "";
+      return;
+    }
+
+    document.getElementById("article-list").innerHTML = rest.map((a, i) => {
+      const idx  = allArticles.indexOf(a);
+      const icon = CAT_ICONS[a.category] || "📰";
+      const brk  = a.type === "breaking"
+        ? `<span class="breaking-tag">Breaking</span>` : "";
+
+      return `
+      <div class="article-item" onclick="openModal(${idx})">
+        <div class="article-num">0${i + 2}</div>
+        <div class="article-body">
+          <div class="article-cat">${brk}${a.category.toUpperCase()}</div>
+          <div class="article-title">${a.title}</div>
+          <div class="article-summary">${a.summary}</div>
+          <div class="article-meta">${a.time} &nbsp;·&nbsp; ${a.source}</div>
+        </div>
+        <div class="article-thumb">${icon}</div>
+      </div>`;
+    }).join("");
+  }
+
+  function filterCat(cat, btn) {
+    currentCat = cat;
+    document.querySelectorAll(".nav-link").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    renderAll(allArticles);
+  }
+
+  function openModal(idx) {
+    const a = allArticles[idx];
+    document.getElementById("m-cat").textContent   = a.category.toUpperCase();
+    document.getElementById("m-title").textContent = a.title;
+    document.getElementById("m-meta").textContent  = a.time + "  ·  " + a.source;
+    document.getElementById("m-body").textContent  = a.content;
+    document.getElementById("overlay").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById("overlay")) {
+      document.getElementById("overlay").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+  }
+
+  window.onload = fetchNews;
+</script>
+</body>
+</html>
